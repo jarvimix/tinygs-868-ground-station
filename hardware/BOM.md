@@ -1,22 +1,22 @@
 # Bill of Materials (preliminary)
 
-Status 10/2026. **Core** is what the station needs to run with the self-built antenna. **Upgrade** items are optional, and each one has a stated benefit.
+Status 11/2026. **Core** is what the station needs to run with the self-built antenna. **Upgrade** items are optional, and each one has a stated benefit.
 
 ## Core
 
 | Part | Qty | Purpose | Link | Status |
 |---|---|---|---|---|
-| Heltec WiFi LoRa 32 V3, 868 MHz, with stock antenna | 1 | Receiver: ESP32-S3 + SX1262, runs TinyGS. Stock antenna is the baseline for experiment B | [Heltec docs](https://wiki.heltec.org/docs/devices/open-source-hardware/esp32-series/lora-32/wifi-lora-32-v3/) | ✅ received |
+| Heltec WiFi LoRa 32 V3, 868 MHz, with stock antenna | 1 | Receiver: ESP32-S3 + SX1262, runs TinyGS. Stock antenna is the baseline for experiment B | [Heltec docs](https://wiki.heltec.org/docs/devices/open-source-hardware/esp32-series/lora-32/wifi-lora-32-v3/) | ✅ |
 | USB-C cable + 5 V power supply | 1 | Power for the board | [Raspberry Pi PSU](https://www.ldlc.com/fiche/PB00273949.html) | ⬜ |
-| SMA female panel connector, 4-hole flange | 1 | Antenna feed: radiator soldered to the centre pin, radials screwed to the flange | [Molex 0733910040](https://www.digikey.fr/fr/products/detail/molex/0733910040/2755906) | ⬜ |
-| Copper-phosphorus brazing rod, Ø 2 mm | 50 cm | Radiator and radials: stiff, no insulation | [Castorama](https://www.castorama.fr/baguettes-de-brasage-castolin-l-500mm-2-mm-10-pieces/3509350002704_CAFR.prd) | ⬜ |
-| *Alternative:* solid copper wire 2.5 or 4 mm² (conductor Ø ≈ 1.8 or 2.3 mm) | 50 cm | Same, if brazing rod is not available | [Amazon](https://www.amazon.fr/dp/B00SGA82CY) | ⬜ |
-| SMA male → u.FL pigtail, 15 cm | 1–2 | Antenna (or LNA) to board. u.FL tolerates few mating cycles, so connect once and switch at the SMA end | [WiMo 40350-SM-15](https://www.wimo.com/fr/40350-sm-15) | ⬜ |
-| M3 × 10 mm screws + nuts | 4 + 4 | Radials to flange | [screws](https://www.amazon.fr/dp/B0DHPKJQR7) · [nuts](https://www.amazon.fr/dp/B0DCXVB3ZT) | ⬜ |
-| Cable lugs | 4 | Radial ends to screws | [Amazon](https://www.amazon.fr/dp/B07Y1WXNR2) | ⬜ |
+| SMA female panel connector, 4-hole flange (12.5 mm) | 1 | Antenna feed: radiator soldered to the centre pin, radials clamped to the flange. Buy a pack: a spare is useful if a flange cracks or the radiator is over-trimmed | [Amazon, 5 pcs](https://www.amazon.fr/dp/B0DQD4537B) | ✅ used |
+| Solid copper wire H07V-U 2.5 mm² (conductor Ø 1.78 mm) | 1 m | Radiator and radials, insulation stripped. Stretch before cutting | [Amazon](https://www.amazon.fr/dp/B071V7VDSG) | ✅ used |
+| SMA male → u.FL pigtail, RG178, 15 cm | 1 | Antenna to board. u.FL tolerates few mating cycles, so connect once and switch at the SMA end | [Amazon, 5 pcs](https://www.amazon.fr/dp/B0932CJF93) | ✅ |
+| M2 screws + nuts + washers | 4 + 4 + 4 | Radials to flange. **Not M3:** M3 does not fit the flange holes | hardware store / FabLab | ✅ used |
 | M3 × 16 mm screws | 4 | 3D-printed jig and mast adapter | [Amazon](https://www.amazon.fr/dp/B0DHPJJ3KG) | ⬜ |
-| 3D-printed jig + mast adapter | 1 | Holds radials at exactly 45° for a repeatable build | printed at FabLab | ⬜ |
-| Vector network analyser (VNA) | 1 | Tunes the radiator to resonance and gives the SWR curve; without it the tuning is an estimate | lab equipment | ❓ lab |
+| 3D-printed jig + mast adapter | 1 | Holds radials at 45° and mounts the antenna | printed at FabLab | ⬜ planned |
+| Vector network analyser (VNA) | 1 | Tunes the radiator to resonance and gives the S11 curve; without it the tuning is an estimate | lab equipment (R&S FSH8) | ✅ used |
+
+**Dropped during the build:** cable lugs (solder would not wet them, crimping did not hold solid wire) and M3 × 10 mm screws (did not fit the flange). See *Lessons learned* in the [README](../README.md#lessons-learned).
 
 ## Upgrade
 

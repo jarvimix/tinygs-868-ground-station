@@ -4,7 +4,7 @@ A low-cost ground station that receives LoRa packets from satellites in low Eart
 
 The project builds the station, designs and builds its antenna, and runs a measurement campaign: what reception data (RSSI, SNR, frequency error, pass geometry) shows about LoRa on a satellite link.
 
-> **Status (10/2026):** work in progress. The station is online in the TinyGS network with the stock antenna. The self-built ground plane antenna is in design. This README is preliminary and is updated as the project advances.
+> **Status (11/2026):** work in progress. The self-built ¼λ ground plane antenna is **built and tuned with a vector network analyser: S11 = −17.6 dB (SWR 1.3) at 868.3 MHz** ([result](#measured-result)). The station was registered in TinyGS on 6 Oct 2026 and tested with the stock antenna. Next: connect the ground plane to the station and start receiving. This README is updated as the project advances.
 
 ## Why 868 MHz
 
@@ -54,20 +54,63 @@ Tested with Heltec WiFi LoRa 32 V3 (868 MHz) on macOS and Chrome.
 
 ## Antenna: ¼λ ground plane
 
-| | |
-|---|---|
-| Design frequency | 869.5 MHz (ConnectaIoT downlink ≈ 869.525 MHz) |
-| Wavelength λ | 34.5 cm |
-| Radiator | λ/4 = 8.6 cm; cut to 9 cm and trimmed to resonance (≈ 8.2 cm expected) |
-| Radials | 4 × ≈ 9 cm, bent 45° downwards |
-| Feed impedance | ≈ 50 Ω without a matching network (45° radials raise ≈ 36 Ω towards 50 Ω) |
-| Pattern | Omnidirectional in azimuth, strongest at low elevation, null at zenith; linear vertical polarisation |
-
-**Trim long, then shorten while measuring.** Each millimetre removed raises resonance by roughly 10 MHz. Shorten 0.5–1 mm at a time and measure the SWR between cuts with a VNA. Length cannot be added back.
-
-A 3D-printed jig holds the radials at exactly 45° so the build is repeatable.
+| | Design | As built |
+|---|---|---|
+| Frequency | 869.5 MHz (ConnectaIoT downlink ≈ 869.525 MHz) | resonance ≈ 902 MHz, S11 < −10 dB from ≈ 835 to 954 MHz |
+| Wavelength λ | 345 mm | |
+| Radiator | λ/4 = 86.2 mm; cut long, trimmed to resonance | ≈ 80 mm above the flange (preliminary, to be measured) |
+| Radials | 4 × ≈ 90 mm, bent 45° downwards | 89.4 ± 0.5 mm from the centre pin, bent ≈ 12 mm from the centre; tip-to-tip 133 mm in both pairs (= 45°) |
+| Wire | solid copper | H07V-U 2.5 mm², insulation stripped, Ø 1.78 mm |
+| Feed | SMA female panel connector, 4-hole flange | radials clamped to the flange with M2 screws, radiator soldered to the centre pin |
+| Feed impedance | ≈ 50 Ω without a matching network (45° radials raise ≈ 36 Ω towards 50 Ω) | SWR 1.3 at 868.3 MHz |
+| Pattern | omnidirectional in azimuth, strongest at low elevation, null at zenith; linear vertical polarisation | not measured |
 
 Why a ground plane rather than a circularly polarised antenna: at 5–10 packets per day, time on air matters more than pattern optimisation. A ground plane can be built in one session, needs no matching network, and its pattern is simple to model (NEC), so RSSI can be corrected for antenna gain as a function of elevation.
+
+### Build
+
+Tools: soldering station, flux, vice, pliers, 2 mm drill bit (as a mandrel), calipers, multimeter.
+
+| | Step |
+|---|---|
+| <img src="docs/img/01_parts.jpg" width="260" alt="Parts"> | **1. Parts.** Heltec board, SMA panel connector, SMA → u.FL pigtail, solid copper wire, screws. *The cable lugs in this photo were later dropped (see Lessons learned).* |
+| <img src="docs/img/02_straighten_wire.jpg" width="260" alt="Straightening"> | **2. Straighten the wire.** Clamp ≈ 60 cm of stripped wire in a vice and pull. The wire work-hardens and stays straight. Then cut 4 × 100 mm radials and one radiator, longer than needed. |
+| <img src="docs/img/03_loop_washer_nut.jpg" width="260" alt="Loop, washer, nut"> | **3. Clamp the radials.** Bend a loop around a 2 mm drill bit and flatten it. Stack on each M2 screw: head → flange → loop → washer → nut. Without the washer the loop slips out. No solder needed. |
+| <img src="docs/img/04_radials_mounted.jpg" width="260" alt="Radials mounted"> | **4. All four radials**, pointing outwards along the flange diagonals. |
+| <img src="docs/img/05_radial_length.jpg" width="260" alt="Radial length"> | **5. Measure** each radial from the centre pin to its tip. |
+| <img src="docs/img/07_radiator_before_tuning.jpg" width="260" alt="Radiator"> | **6. Solder the radiator** onto the centre pin, keeping it vertical. *Shown before tuning (≈ 106 mm).* |
+| <img src="docs/img/06_continuity_check.jpg" width="260" alt="Continuity check"> | **7. Multimeter check.** Radial ↔ flange: closed. Radiator ↔ flange and radiator ↔ radial: open (no short). |
+| <img src="docs/img/08_assembled_before_tuning.jpg" width="260" alt="Assembled"> | **8. Bend the radials 45° down**, ≈ 12 mm from the centre. Check: tips of opposite radials 133 mm apart. *Shown before tuning.* |
+
+**Tuning.** Connect the antenna to a VNA, let it hang free, and sweep 600–1100 MHz first to find the resonance. Shorten the radiator in small steps. One millimetre moves the resonance by roughly 10 MHz (estimate), and length cannot be added back: during this build the radiator was cut too short twice and had to be replaced.
+
+### Measured result
+
+![S11 of the ground plane antenna](data/derived/vna/2026-11-25_gp868_S11.png)
+
+| Quantity | Value |
+|---|---|
+| S11 at 868.3 MHz | −17.6 dB (6 readings, −17.51 … −17.65 dB) |
+| SWR at 868.3 MHz | 1.31 |
+| S11 at 869.5 MHz | ≈ −18 dB (< 2 % of the power reflected) |
+| Minimum | ≈ 902 MHz, ≈ −33 dB |
+| S11 < −10 dB | ≈ 835–954 MHz |
+
+Measured on 25 Nov 2026 with a Rohde & Schwarz FSH8 in reflection mode, final radiator. The curve was digitised from a photo of the instrument screen ([data and scripts](data/derived/vna/)). The digitised value at 868.3 MHz (−17.67 dB) agrees with the instrument marker (−17.60 dB).
+
+The resonance sits ≈ 30 MHz above the target, so the radiator is slightly short. At 869.5 MHz the match is still well inside the −10 dB limit, so tuning stopped there.
+
+**Caveat:** the display showed `(fcal?)`, and the Smith chart suggests the short test cable was still part of the measurement. The cable rotates the phase but barely changes |S11|, so only |S11| and SWR are reported, not the impedance.
+
+### Lessons learned
+
+- **Check the connector drawing before ordering screws.** M3 screws did not fit the flange holes. Forced in, they cut threads into the brass, and one flange corner cracked. M2 screws fit loosely and put no stress on the flange.
+- **Skip the cable lugs.** Solder would not wet them, and crimping did not hold the solid wire. Clamping a copper loop under a washer has fewer joints and a shorter RF path. <img src="docs/img/lesson_cable_lugs.jpg" width="260" alt="Abandoned cable lugs">
+- **Check the soldering iron tip first.** With an oxidised tip, solder balled up even at 365 °C.
+- **Straighten solid wire before cutting**, or the radials stay wavy and their lengths are inaccurate.
+- **Trim in small steps near the target.** Two over-trims cost a radiator.
+
+A 3D-printed jig to hold the radials at 45° and mount the antenna on a mast is planned.
 
 ## Measurement plan
 
@@ -85,10 +128,12 @@ Data handling:
 ## Repository structure
 
 ```
-hardware/      parts list (BOM); antenna jig and enclosure models later
-data/raw/      received packets as logged, never edited
-data/derived/  cleaned tables joined with pass geometry
-data/tle/      orbital elements used, by date
+hardware/          parts list (BOM); antenna jig and enclosure models later
+docs/img/          build photos
+data/raw/          received packets as logged, never edited
+data/derived/      cleaned tables joined with pass geometry
+data/derived/vna/  antenna S11 measurement: digitised data, chart, scripts
+data/tle/          orbital elements used, by date
 ```
 
 ## Acknowledgements
