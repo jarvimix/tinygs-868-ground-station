@@ -4,7 +4,7 @@ A low-cost ground station that receives LoRa packets from satellites in low Eart
 
 The project builds the station, designs and builds its antenna, and runs a measurement campaign: what reception data (RSSI, SNR, frequency error, pass geometry) shows about LoRa on a satellite link.
 
-> **Status (11/2026):** work in progress. The self-built ¼λ ground plane antenna is **built and tuned with a vector network analyser: S11 = −17.6 dB (SWR 1.3) at 868.3 MHz** ([result](#measured-result)). The station was registered in TinyGS on 6 Oct 2026 and tested with the stock antenna. Next: connect the ground plane to the station and start receiving. This README is updated as the project advances.
+> **Status (12/2026):** work in progress. The self-built ¼λ ground plane antenna is **built and tuned with a vector network analyser: S11 = −17.6 dB (SWR 1.3) at 868.3 MHz** ([result](#measured-result)). It has been connected to the station since 30 Nov 2026. No packets yet: the **local noise floor is 13–28 dB above the theoretical value** ([noise floor](#noise-floor)), which limits reception more than the antenna does. An LNA with a SAW filter is on order. This README is updated as the project advances.
 
 ## Why 868 MHz
 
@@ -25,14 +25,14 @@ Signal chain:
 ```
 [¼λ ground plane antenna, 869.5 MHz]
         │  SMA
-[SAW filter + LNA]            optional upgrade
-        │  SMA → u.FL pigtail, 15 cm
+[SAW filter + LNA]            on order (Dec 2026)
+        │  SMA extension 1 m + SMA → u.FL pigtail, 15 cm
 [Heltec WiFi LoRa 32 V3]      ESP32-S3 + SX1262
         │  Wi-Fi → MQTT
 [TinyGS network]
 ```
 
-Design principle: **keep the board next to the antenna.** The RF path stays under 0.5 m, so cable loss stays under about 0.5 dB and no expensive low-loss coax is needed. Power travels the long distance, not the radio signal.
+Design principle (revised Dec 2026): **LNA at the antenna, board away from it.** The original plan kept the board next to the antenna to avoid cable loss. The noise measurements showed that the board, its power supply and the laptop are possible noise sources. With the LNA directly below the antenna, the loss of a 1 m cable after it is negligible, so the board can sit away from the antenna.
 
 Full parts list: [`hardware/BOM.md`](hardware/BOM.md).
 
@@ -62,7 +62,7 @@ Tested with Heltec WiFi LoRa 32 V3 (868 MHz) on macOS and Chrome.
 | Radials | 4 × ≈ 90 mm, bent 45° downwards | 89.4 ± 0.5 mm from the centre pin, bent ≈ 12 mm from the centre; tip-to-tip 133 mm in both pairs (= 45°) |
 | Wire | solid copper | H07V-U 2.5 mm², insulation stripped, Ø 1.78 mm |
 | Feed | SMA female panel connector, 4-hole flange | radials clamped to the flange with M2 screws, radiator soldered to the centre pin |
-| Feed impedance | ≈ 50 Ω without a matching network (45° radials raise ≈ 36 Ω towards 50 Ω) | SWR 1.3 at 868.3 MHz |
+| Feed impedance | ≈ 50 Ω without a matching network (bending the radials 45° down raises the feed resistance from ≈ 24 Ω with horizontal radials, NEC model) | SWR 1.3 at 868.3 MHz |
 | Pattern | omnidirectional in azimuth, strongest at low elevation, null at zenith; linear vertical polarisation | not measured |
 
 Why a ground plane rather than a circularly polarised antenna: at 5–10 packets per day, time on air matters more than pattern optimisation. A ground plane can be built in one session, needs no matching network, and its pattern is simple to model (NEC), so RSSI can be corrected for antenna gain as a function of elevation.
@@ -112,12 +112,36 @@ The resonance sits ≈ 30 MHz above the target, so the radiator is slightly shor
 
 A 3D-printed jig to hold the radials at 45° and mount the antenna on a mast is planned.
 
+## Noise floor
+
+The TinyGS firmware shows a noise floor on the board's own web dashboard (open the board's IP address in a browser). It is not shown on tinygs.com. The readings fluctuate, so each value is a range over a few minutes.
+
+| Date | Site | Antenna | Frequency / BW | Noise floor | Theoretical¹ | Excess |
+|---|---|---|---|---|---|---|
+| 1 Dec 2026 | urban residence, 6th floor | indoors, behind the window | 866.67 MHz / 62.5 kHz | −111 … −103 dBm | −120 dBm | 9–17 dB |
+| 1 Dec 2026 | urban residence, 6th floor | outside, window sill | 869.52 MHz / 125 kHz | −95 … −89 dBm | −117 dBm | 22–28 dB |
+| 1 Dec 2026 | INSA Lyon, I-Factory top floor | roof level | 863.40 MHz / 125 kHz | −104 … −97 dBm | −117 dBm | 13–20 dB |
+
+¹ −174 dBm/Hz + 10·log₁₀(BW) + 6 dB (SX1262 noise figure). The TinyGS community considers ≤ −115 dBm (125 kHz, no preamplifier) a good station. Data: [`data/derived/noise/`](data/derived/noise/).
+
+**What it means.**
+- **The antenna is not the bottleneck.** S11 = −17.6 dB costs less than 0.1 dB.
+- **Rough link budget (estimate).** Assuming a 27 dBm satellite transmitter, the signal at the ground is about −118 dBm at zenith and about −128 dBm near the horizon. At a −89 dBm noise floor, SF10 needs at least about −104 dBm, so nothing can be decoded.
+- **Indoors is quieter but not better.** The glass attenuates the satellite signal as much as the interference.
+- **Readings at different frequencies are not strictly comparable.** Auto Tune switches satellites. 869.525 MHz is also the LoRaWAN downlink frequency used by terrestrial gateways.
+
+**Next steps.**
+1. Add the LNA + SAW filter. The filter removes out-of-band signals such as cellular at 800/900 MHz, but not interference inside the band.
+2. Move the board 1 m away from the antenna, and run it on a separate power supply instead of the laptop.
+3. Measure the noise floor vs. time of day (experiment C below).
+
 ## Measurement plan
 
 Planned experiments:
 
 - **A. LNA on vs. bypassed**: same antenna, same site, alternating.
 - **B. Stock antenna vs. ground plane**: same site, the stock helical antenna gives the baseline.
+- **C. Noise floor vs. time of day**: fixed frequency (Auto Tune off, one satellite), same site, antenna, power source and phone distance. Five readings per slot (07, 12, 18, 23 and optionally 03 h), on two weekdays and one weekend day. Hypothesis: interference follows human activity, so it is lowest at night and on weekends.
 
 Data handling:
 
@@ -133,6 +157,7 @@ docs/img/          build photos
 data/raw/          received packets as logged, never edited
 data/derived/      cleaned tables joined with pass geometry
 data/derived/vna/  antenna S11 measurement: digitised data, chart, scripts
+data/derived/noise/ noise floor log
 data/tle/          orbital elements used, by date
 ```
 

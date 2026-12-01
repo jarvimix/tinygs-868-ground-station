@@ -1,0 +1,4 @@
+date,time_local,site,antenna,power,phone_distance,freq_MHz,bw_kHz,sf,nf_best_dBm,nf_worst_dBm,theory_dBm,excess_dB,notes
+2026-12-01,09:50,residence 6th floor (urban),indoors behind window,not recorded,not recorded,866.668,62.5,12,-111,-103,-120.0,9-17,"Surveillance-EU868; lowest single reading -113"
+2026-12-01,10:00,residence 6th floor (urban),outside on window sill,not recorded,not recorded,869.52,125,10,-95,-89,-117.0,22-28,"ConnectaIoT-8 rising Az 113 El 1; LoRaWAN RX2 downlink frequency"
+2026-12-01,10:32,I-Factory top floor (INSA Lyon),roof level,laptop USB,far,863.40,125,10,-104,-97,-117.0,13-20,"KOSAR 1.5 868; measured with supervisor"
