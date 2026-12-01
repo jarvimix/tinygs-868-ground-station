@@ -58,7 +58,7 @@ Tested with Heltec WiFi LoRa 32 V3 (868 MHz) on macOS and Chrome.
 |---|---|---|
 | Frequency | 869.5 MHz (ConnectaIoT downlink ≈ 869.525 MHz) | resonance ≈ 902 MHz, S11 < −10 dB from ≈ 835 to 954 MHz |
 | Wavelength λ | 345 mm | |
-| Radiator | λ/4 = 86.2 mm; cut long, trimmed to resonance | ≈ 80 mm above the flange (preliminary, to be measured) |
+| Radiator | λ/4 = 86.2 mm; cut long, trimmed to resonance | 80.3 mm above the flange (calipers) |
 | Radials | 4 × ≈ 90 mm, bent 45° downwards | 89.4 ± 0.5 mm from the centre pin, bent ≈ 12 mm from the centre; tip-to-tip 133 mm in both pairs (= 45°) |
 | Wire | solid copper | H07V-U 2.5 mm², insulation stripped, Ø 1.78 mm |
 | Feed | SMA female panel connector, 4-hole flange | radials clamped to the flange with M2 screws, radiator soldered to the centre pin |
